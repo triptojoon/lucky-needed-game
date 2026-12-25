@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>운빨이 많이 필요한 게임</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-wrapper">
+    <!-- 상단 HUD -->
+    <header id="top-hud">
+      <div class="hud-left">
+        <div class="game-badge">🎲 운빨이 많이 필요한 게임</div>
+        <div id="stage-info" class="stage-pill">
+          <span id="stage-name">1. 정글</span>
+          <span id="wave-text">웨이브 1 / 3</span>
+        </div>
+        <div id="luck-buff-pill" class="luck-pill" title="현재 스테이지 운빨 버프">
+          🍀 행운 버프: 없음
+        </div>
+        <div id="time-of-day-pill" class="time-pill day" title="밤에는 몬스터가 더 많이 소환됩니다!">
+          ☀️ 낮
+        </div>
+        <div id="guild-rank-pill" class="rank-pill" title="길드 계급">
+          🪖 이병
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div id="boss-hp-container" class="hidden">
+          <div class="boss-label">
+            <span id="boss-name-label">👑 원숭이 대마왕</span>
+            <span id="boss-hp-text">1000 / 1000</span>
+          </div>
+          <div class="hp-bar-outer boss-bar">
+            <div id="boss-hp-fill" class="hp-bar-fill"></div>
+          </div>
+        </div>
+        <div id="wave-progress-container">
+          <div class="wave-progress-label">
+            <span id="wave-progress-text">몬스터 처치: 0 / 5</span>
+          </div>
+          <div class="hp-bar-outer wave-bar">
+            <div id="wave-progress-fill" class="wave-bar-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="resource-pill gold-pill">
+          <span class="coin-icon">🪙</span>
+          <span id="gold-amount">0</span>
+        </div>
+        <button id="btn-boss-challenge" class="action-btn boss-btn hidden" title="보스에게 다시 도전합니다!">
+          ⚔️ 보스 도전!
+        </button>
+        <button id="btn-shop" class="action-btn shop-btn" title="무기 상점 열기">
+          🗡️ 무기 상점
+        </button>
+        <button id="btn-convenience" class="action-btn conv-btn" title="한국 편의점 열기">
+          🏪 편의점
+        </button>
+        <button id="btn-mart" class="action-btn mart-btn" title="음식 마트 열기">
+          🛍️ 마트
+        </button>
+        <button id="btn-fridge" class="action-btn fridge-btn" title="집에서 사 온 음식 먹기!">
+          🍽️ 간식함 (<span id="food-count-text">0</span>)
+        </button>
+        <button id="btn-fusion-room" class="action-btn fusion-room-btn" title="마을 합성실 열기">
+          ⚗️ 합성실
+        </button>
+        <button id="btn-quests" class="action-btn quest-btn" title="퀘스트 확인하기">
+          📜 퀘스트
+        </button>
+        <button id="btn-guild" class="action-btn guild-btn" title="길드 승급 심사">
+          🛡️ 길드
+        </button>
+        <button id="btn-lucky-chest" class="action-btn chest-btn" title="골드로 운빨 상자 뽑기!">
+          🎁 운빨 상자 (<span id="chest-cost-text">100</span>🪙)
+        </button>
+        <button id="btn-sound" class="icon-btn" title="효과음 켜기/끄기">🔊</button>
+        <button id="btn-reset" class="icon-btn" title="처음부터 다시하기">🔄</button>
+      </div>
+    </header>
+
+    <!-- 메인 2D 게임 캔버스 -->
+    <main id="canvas-area">
+      <canvas id="game-canvas" width="1100" height="460"></canvas>
+
+      <!-- 스테이지 & 마을/연습장 선택 바 -->
+      <div id="stage-selector">
+        <button class="stage-tab mode-tab" id="tab-town" data-mode="town">🏠 마을</button>
+        <button class="stage-tab mode-tab hidden" id="tab-house" data-mode="house">🛋️ 집 안</button>
+        <button class="stage-tab mode-tab" id="tab-practice" data-mode="practice">🎯 연습장</button>
+        <button class="stage-tab active" data-stage="0">🌴 정글</button>
+        <button class="stage-tab locked" data-stage="1">🏜️ 사막 🔒</button>
+        <button class="stage-tab locked" data-stage="2">🌋 화산 🔒</button>
+        <button class="stage-tab locked" data-stage="3">🕳️ 공허 🔒</button>
+        <button class="stage-tab locked" data-stage="4">❄️ 설원 🔒</button>
+        <button class="stage-tab locked" data-stage="5">☀️ 천공 성역 🔒</button>
+        <button class="stage-tab locked" data-stage="6">😈 엔드 🔒</button>
+      </div>
+
+      <!-- 필살기 & 액티브 영웅 정보 오버레이 -->
+      <div id="battle-controls-bar">
+        <div class="active-hero-panel">
+          <div id="active-hero-badge" class="rarity-tag rarity-common">일반</div>
+          <div class="active-hero-details">
+            <div class="hero-title-row">
+              <strong id="active-hero-name">일반 용사</strong>
+              <span id="active-hero-lv" class="lv-pill">Lv.1</span>
+              <span id="active-hero-star" class="star-pill">★1</span>
+            </div>
+            <div class="hero-hp-row">
+              <div class="hp-bar-outer hero-bar">
+                <div id="hero-hp-fill" class="hp-bar-fill"></div>
+              </div>
+              <span id="hero-hp-text">100 / 100</span>
+            </div>
+            <div class="hero-exp-row">
+              <div class="hp-bar-outer exp-bar">
+                <div id="hero-exp-fill" class="exp-bar-fill"></div>
+              </div>
+              <span id="hero-exp-text">EXP 0 / 40</span>
+            </div>
+            <div class="hero-stats-mini">
+              <span>⚔️ 공격력 <b id="active-hero-atk">15</b></span>
+              <span>🍀 대박확률 <b id="active-hero-crit">12%</b></span>
+              <span>🗡️ 장착: <b id="equipped-sword-name">수련생의 철검</b></span>
+            </div>
+          </div>
+          <button id="btn-levelup" class="action-btn lvup-btn">
+            ⬆️ 레벨업 (<span id="lvup-cost">30</span>🪙)
+          </button>
+        </div>
+
+        <!-- 스페이스바 필살기 게이지 -->
+        <button id="btn-ultimate" class="ultimate-btn" disabled>
+          <div class="ult-bg-fill" id="ult-gauge-fill"></div>
+          <div class="ult-content">
+            <span class="ult-key">[SPACE]</span>
+            <span id="ult-label">필살기 충전 중... 0%</span>
+          </div>
+        </button>
+      </div>
+    </main>
+
+    <!-- 하단: 캐릭터들이 사는 집 (전투 중 클릭/숫자키로 교체!) -->
+    <section id="house-section">
+      <div class="house-header">
+        <div class="house-title">
+          <span>🏠 캐릭터들이 사는 집</span>
+          <span class="house-tip">이동: ←/→(A/D) · 2단 점프: ↑(W) · 내려가기: ↓(S) · 공격: Z/G · 스킬: X · 필살기: Space · 교체: 1~9/클릭</span>
+        </div>
+        <div class="house-actions">
+          <button id="btn-preview-etheron" class="action-btn preview-btn hidden" title="연습장에서 에테론 기사를 체험해 보세요!">
+            👁️ 에테론 기사 체험
+          </button>
+          <button id="btn-fusion-etheron" class="action-btn fusion-btn hidden">
+            ✨ 합성: 어둠+빛 → 에테론 기사!
+          </button>
+          <button id="btn-fusion-spacetime" class="action-btn fusion-btn hidden">
+            🐍 합성: 공간+시간 → 시공의 지배자!
+          </button>
+          <div class="house-count">
+            수집한 캐릭터: <b id="collected-count">1</b> / <b id="total-char-count">24</b>
+          </div>
+        </div>
+      </div>
+      <div id="house-roster" class="house-roster">
+        <!-- JS에서 캐릭터 카드 렌더링 -->
+      </div>
+    </section>
+  </div>
+
+  <!-- 상자 뽑기 / 스테이지 클리어 모달 -->
+  <div id="chest-modal" class="modal hidden">
+    <div class="modal-card chest-modal-card">
+      <h2 id="chest-modal-title">🎁 스테이지 클리어 상자!</h2>
+      <p id="chest-modal-subtitle">운빨을 시험해 보세요! 어떤 캐릭터가 나올까요?</p>
+
+      <div id="chest-stage-box" class="chest-visual-area">
+        <div id="chest-icon" class="chest-bounce">🧰</div>
+        <div id="chest-rays" class="chest-rays hidden"></div>
+      </div>
+
+      <div id="chest-result" class="chest-result hidden">
+        <div id="result-rarity-badge" class="rarity-tag">일반</div>
+        <h3 id="result-char-name">일반 용사</h3>
+        <p id="result-char-desc">나무검을 든 씩씩한 용사</p>
+        <div id="result-bonus-text" class="result-bonus">✨ 새로운 동료가 집에 들어왔어요!</div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-open-chest" class="action-btn open-chest-btn">🎲 상자 열기!</button>
+        <button id="btn-close-chest" class="action-btn close-modal-btn hidden">확인 (집으로 보내기)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 무기 상점 모달 -->
+  <div id="shop-modal" class="modal hidden">
+    <div class="modal-card shop-modal-card">
+      <h2>🛒 마을 무기 상점</h2>
+      <p>골드로 더 간지나는 검을 사면 모든 동료의 공격력이 올라가요!</p>
+      <div id="shop-sword-list" class="shop-sword-list"></div>
+      <div class="modal-actions">
+        <button id="btn-close-shop" class="action-btn close-modal-btn">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 합성실 모달 -->
+  <div id="fusion-modal" class="modal hidden">
+    <div class="modal-card shop-modal-card">
+      <h2>⚗️ 마을 합성실</h2>
+      <p>특정 영웅 둘을 합치면 초강력한 전설·초월 영웅이 탄생합니다!</p>
+      <div id="fusion-recipe-list" class="shop-sword-list"></div>
+      <div class="modal-actions">
+        <button id="btn-close-fusion" class="action-btn close-modal-btn">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 퀘스트 모달 -->
+  <div id="quest-modal" class="modal hidden">
+    <div class="modal-card shop-modal-card">
+      <h2>📜 오늘의 퀘스트</h2>
+      <p>목표를 달성하고 보상을 받으면 새 퀘스트로 초기화됩니다!</p>
+      <div id="quest-list" class="shop-sword-list"></div>
+      <div class="modal-actions">
+        <button id="btn-close-quests" class="action-btn close-modal-btn">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 길드 (계급 승급) 모달 -->
+  <div id="guild-modal" class="modal hidden">
+    <div class="modal-card shop-modal-card">
+      <h2>🛡️ 모험가 길드 (계급 심사)</h2>
+      <p>몬스터를 많이 잡은 기록을 길드에 보여주고 군대식 계급을 올리세요!</p>
+      <div id="guild-status-box" class="guild-status-box"></div>
+      <div id="guild-rank-list" class="shop-sword-list"></div>
+      <div class="modal-actions">
+        <button id="btn-promote-rank" class="action-btn open-chest-btn">🎖️ 승급 보고하기!</button>
+        <button id="btn-close-guild" class="action-btn close-modal-btn">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 편의점 / 마트 공용 음식 상점 모달 -->
+  <div id="food-shop-modal" class="modal hidden">
+    <div class="modal-card shop-modal-card">
+      <h2 id="food-shop-title">🏪 한국 편의점</h2>
+      <p id="food-shop-subtitle">음식을 사서 집 안(또는 간식함)에서 맛있게 먹을 수 있어요!</p>
+      <div id="food-shop-list" class="shop-sword-list"></div>
+      <div class="modal-actions">
+        <button id="btn-close-food-shop" class="action-btn close-modal-btn">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 집 냉장고 / 간식 먹기 모달 -->
+  <div id="fridge-modal" class="modal hidden">
+    <div class="modal-card shop-modal-card">
+      <h2>🍽️ 집 식탁 & 냉장고</h2>
+      <p>편의점과 마트에서 사 온 음식을 집에서 먹으면 체력 회복 & 버프를 받아요!</p>
+      <div id="fridge-list" class="shop-sword-list"></div>
+      <div class="modal-actions">
+        <button id="btn-close-fridge" class="action-btn close-modal-btn">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 게임 클리어 / 축하 토스트 -->
+  <div id="toast-banner" class="toast-banner hidden"></div>
+
+  <script src="data.js"></script>
+  <script src="renderer.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
