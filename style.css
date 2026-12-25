@@ -820,3 +820,83 @@ body {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
+
+/* ---------- 휴대폰/태블릿 (touch.js 가 body.touch 를 붙인다) ---------- */
+body.touch { padding: 0; min-height: 0; overflow: hidden; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+html:has(body.touch) { background: #1b1828; }
+body.touch * { -webkit-user-select: none; }
+body.touch #game-wrapper { position: fixed; inset: 0; width: 100%; display: block; }
+body.touch #top-hud, body.touch #battle-controls-bar, body.touch .house-tip, body.touch .hero-stats-mini, body.touch .hero-exp-row, body.touch .game-badge { display: none; }
+body.touch #canvas-area { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: min(100vw, 100vh * 1100 / 460); border: 0; border-radius: 0; box-shadow: none; }
+
+#touch-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 5; display: flex; align-items: center; gap: 8px; padding: 5px max(8px, env(safe-area-inset-right)) 5px max(8px, env(safe-area-inset-left)); }
+#touch-bar .active-hero-panel { flex: 1 1 250px; min-width: 0; max-width: 340px; gap: 6px; padding: 3px 4px 3px 8px; background: rgba(255, 245, 223, .92); border: 2px solid #6e4219; border-radius: 10px; }
+#touch-bar .active-hero-details { min-width: 0; }
+#touch-bar .active-hero-panel > .rarity-tag { display: none; }
+#touch-bar .hero-title-row { font-size: 13px; margin-bottom: 1px; white-space: nowrap; overflow: hidden; }
+#touch-bar .hero-title-row strong { overflow: hidden; text-overflow: ellipsis; font-weight: 400; }
+#touch-bar .hero-hp-row { font-size: 11px; white-space: nowrap; }
+#touch-bar .hero-bar { height: 10px; }
+#touch-bar .lvup-btn { padding: 6px 7px; font-size: 12px; border-width: 2px; }
+#touch-bar .hud-center { flex: 1 1 150px; min-width: 0; max-width: 240px; padding: 3px 8px 5px; background: rgba(255, 245, 223, .92); border: 2px solid #6e4219; border-radius: 10px; }
+#touch-bar .boss-label, #touch-bar .wave-progress-label { font-size: 11px; white-space: nowrap; overflow: hidden; }
+#touch-bar .hud-center .hp-bar-outer { height: 10px; }
+#touch-bar .gold-pill { padding: 6px 9px; font-size: 14px; white-space: nowrap; }
+#touch-bar .boss-btn { padding: 8px; font-size: 13px; white-space: nowrap; }
+#touch-menu-btn, #touch-close { flex: none; height: 40px; padding: 0 16px; border: 3px solid #8b4a00; border-radius: 10px; background: #ffcc29; color: #2c1d11; font: 16px 'Jua', sans-serif; }
+
+#touch-pad { position: absolute; left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); bottom: 6px; z-index: 5; display: flex; justify-content: space-between; pointer-events: none; }
+#touch-pad > div { display: flex; gap: 7px; }
+#touch-pad button { pointer-events: auto; width: 60px; height: 58px; padding: 0; border: 2px solid rgba(255, 255, 255, .75); border-radius: 14px; background: rgba(27, 24, 40, .6); box-shadow: none; color: #fff; font: 16px 'Jua', sans-serif; touch-action: none; }
+#touch-pad button.on { background: rgba(255, 204, 41, .92); color: #2c1d11; }
+#touch-pad .attack { border-color: #ff8a65; }
+#touch-pad .jump { border-color: #69f0ae; }
+#touch-pad .ult-content { display: none; }
+#touch-pad .ultimate-btn::after { content: '필살기'; position: relative; z-index: 2; text-shadow: 1px 1px 2px #000; }
+#touch-pad .ultimate-btn.ready { border-color: #ffe600; }
+
+#touch-menu { position: absolute; inset: 0; z-index: 50; overflow-y: auto; padding: 10px max(12px, env(safe-area-inset-right)) 16px max(12px, env(safe-area-inset-left)); background: rgba(27, 24, 40, .97); overscroll-behavior: contain; }
+#touch-menu[hidden] { display: none; }
+body.touch:has(#touch-menu:not([hidden])) .toast-banner { display: none; }
+#touch-close { position: sticky; top: 0; z-index: 2; float: right; margin: 0 0 6px 10px; }
+#touch-menu .hud-left, #touch-menu .hud-right, #touch-menu #stage-selector { position: static; margin-bottom: 10px; }
+#touch-menu #stage-selector { flex-wrap: wrap; clear: both; }
+#touch-menu .stage-tab { min-height: 40px; font-size: 14px; }
+#touch-menu .action-btn, #touch-menu .icon-btn { min-height: 42px; }
+#touch-menu #house-section { padding: 8px 10px; }
+
+body.touch .toast-banner { top: 56px; width: max-content; max-width: 92vw; padding: 6px 14px; font-size: 13px; text-align: center; border-radius: 14px; pointer-events: none; }
+body.touch .modal-card { max-height: 96vh; overflow-y: auto; padding: 14px 16px; }
+body.touch .modal-card p { margin: 4px 0; font-size: 14px; }
+body.touch .modal-card h2 { font-size: 20px; }
+body.touch .shop-sword-list { max-height: none; margin: 8px 0; }
+body.touch .modal-actions { position: sticky; bottom: -14px; padding: 6px 0; background: #f4d69c; }
+body.touch .chest-visual-area { height: 96px; margin: 4px 0; }
+body.touch #chest-icon { font-size: 62px; }
+
+@media (orientation: portrait) {
+  #touch-bar { flex-wrap: wrap; }
+  #touch-bar .active-hero-panel { flex-basis: 100%; max-width: none; }
+  #touch-bar .hud-center { flex-basis: 80px; max-width: none; }
+  #touch-menu-btn { padding: 0 11px; }
+  body.touch #canvas-area { top: 150px; bottom: auto; }
+  #touch-pad { bottom: 24px; }
+  #touch-pad > div { display: grid; grid-template-columns: repeat(2, 66px); align-content: end; }
+  #touch-pad button { width: 66px; height: 66px; }
+  #touch-pad [data-key="ArrowRight"] { order: -1; }
+  #touch-pad [data-key="ArrowLeft"] { order: -2; }
+  #touch-pad [data-key="ArrowDown"] { grid-column: span 2; width: auto; height: 48px; }
+  body.touch .toast-banner { top: 108px; }
+}
+@media (max-height: 420px) {
+  body.touch .modal-card { width: 480px; padding: 8px 16px; }
+  body.touch .modal-card h2 { font-size: 17px; margin: 0; }
+  body.touch .chest-visual-area { height: 58px; margin: 0; }
+  body.touch #chest-icon { font-size: 42px; }
+  body.touch .chest-rays { width: 80px; height: 80px; }
+  body.touch .chest-result { padding: 6px 10px; margin-bottom: 4px; }
+  body.touch .chest-result h3 { margin: 2px 0; font-size: 18px; }
+  body.touch .result-bonus { margin-top: 2px; }
+  body.touch .modal-actions { bottom: -8px; }
+  body.touch .modal-actions .action-btn { padding: 7px 18px; }
+}

@@ -723,6 +723,8 @@ function onMonsterDefeated(m) {
   if (m.isBoss) {
     state.bossActive = false;
     state.monsters = [];
+    // 홈페이지 랭킹에 지금까지 처치한 몬스터 수를 알린다
+    dispatchEvent(new CustomEvent('teogames:score', { detail: { board: 'kills', value: state.totalKills } }));
     const stage = STAGES[state.currentStage];
     if (state.currentStage >= state.unlockedStage && state.currentStage < STAGES.length - 1) {
       state.unlockedStage = state.currentStage + 1;
